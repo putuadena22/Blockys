@@ -1,0 +1,6 @@
+{
+  "name": "BLOKYS",
+  "description": "Gamified pixel-art learning companion with AI tutor Acil, quizzes, flashcards, quests, community chat, and healthy screen-time rest breaks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

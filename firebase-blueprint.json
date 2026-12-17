@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, learning preferences, gamification stats, cosmetics, and screen-time rest state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner" },
+        "username": { "type": "string", "description": "Student nickname displayed in app and community chat" },
+        "email": { "type": "string", "description": "Private Google account email address" },
+        "educationLevel": { "type": "string", "enum": ["TK", "SD", "SMP", "SMA"], "description": "School level" },
+        "grade": { "type": "string", "description": "Grade level matched to educationLevel" },
+        "curriculum": { "type": "string", "description": "Optional curriculum (e.g., Kurikulum Merdeka, Cambridge)" },
+        "preferredSubjects": { "type": "array", "description": "Up to 15 preferred school subjects" },
+        "preferredLanguage": { "type": "string", "description": "Preferred UI and AI tutor language (default English, supports custom languages)" },
+        "companionName": { "type": "string", "description": "Elephant companion name (default Acil)" },
+        "xp": { "type": "integer", "description": "Total experience points" },
+        "coins": { "type": "integer", "description": "Spendable BLOKYS coins for shop cosmetics" },
+        "dailyPoints": { "type": "integer", "description": "Points earned today" },
+        "currentStreak": { "type": "integer", "description": "Consecutive active learning days" },
+        "longestStreak": { "type": "integer", "description": "Longest achieved streak" },
+        "lastStreakDate": { "type": "string", "description": "Last local ISO date (YYYY-MM-DD) credited for streak" },
+        "equippedClothes": { "type": "string", "description": "Optional equipped shirt/outfit cosmetic ID" },
+        "equippedAccessories": { "type": "array", "description": "Equipped accessory cosmetic IDs" },
+        "ownedCosmetics": { "type": "array", "description": "Purchased cosmetic IDs" },
+        "activeUsageSeconds": { "type": "integer", "description": "Foreground active seconds toward 3600s limit" },
+        "restUntilEpochMs": { "type": "integer", "description": "UTC epoch ms until 3-hour rest ends (0 when inactive)" },
+        "guardianPinHash": { "type": "string", "description": "Optional SHA-256 hash of guardian override PIN" },
+        "claimedQuests": { "type": "array", "description": "Quest claim keys (YYYY-MM-DD:questId)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "username", "email", "educationLevel", "grade",
+        "preferredSubjects", "companionName", "xp", "coins", "dailyPoints",
+        "currentStreak", "longestStreak", "equippedAccessories", "ownedCosmetics",
+        "activeUsageSeconds", "restUntilEpochMs", "claimedQuests",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed quiz record with incorrect question summaries for AI mistake review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "incorrectQuestions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "topic", "score", "totalQuestions", "incorrectQuestions", "createdAt"]
+    },
+    "FlashcardDeck": {
+      "title": "FlashcardDeck",
+      "description": "Flashcard deck and mastery progress, supporting AI-generated decks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "deckName": { "type": "string" },
+        "masteredCards": { "type": "integer" },
+        "totalCards": { "type": "integer" },
+        "cards": { "type": "array" },
+        "lastReviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "deckName", "masteredCards", "totalCards", "cards", "lastReviewedAt", "createdAt", "updatedAt"]
+    },
+    "DailyActivityLog": {
+      "title": "DailyActivityLog",
+      "description": "One document per calendar day per user guaranteeing at most 1 streak increment per day.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "activityDate": { "type": "string" },
+        "activityType": { "type": "string", "enum": ["quiz", "flashcard", "quest", "approved_study"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "activityDate", "activityType", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Private AI tutor conversation header owned strictly by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Message inside a private AI tutor conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "suggestedActions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "conversationId", "role", "content", "suggestedActions", "createdAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Public BLOKYS community group chat message.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "content": { "type": "string" },
+        "removed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "senderName", "educationLevel", "content", "removed", "createdAt"]
+    },
+    "UserBlock": {
+      "title": "UserBlock",
+      "description": "Per-user block list entry hiding messages from blocked users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "blockedName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "blockedUserId", "blockedName", "createdAt"]
+    },
+    "MessageReport": {
+      "title": "MessageReport",
+      "description": "Safety report submitted against a community group message.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "reporterId", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only student profile and persistent learning/screen-time state."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Owner-only quiz history and mistakes."
+    },
+    "/users/{userId}/flashcard_decks/{deckId}": {
+      "schema": { "$ref": "#/entities/FlashcardDeck" },
+      "description": "Owner-only flashcard decks and mastery progress."
+    },
+    "/users/{userId}/daily_activity_logs/{dateIso}": {
+      "schema": { "$ref": "#/entities/DailyActivityLog" },
+      "description": "Owner-only daily streak credit log keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/ai_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Owner-only private AI chat sessions."
+    },
+    "/users/{userId}/ai_conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Owner-only messages within a private AI chat session."
+    },
+    "/users/{userId}/blocked_users/{blockedId}": {
+      "schema": { "$ref": "#/entities/UserBlock" },
+      "description": "Owner-only list of blocked community members."
+    },
+    "/group_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Community Member Group Chat messages (strictly separated from private AI chat)."
+    },
+    "/message_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/MessageReport" },
+      "description": "Moderation reports for inappropriate community messages."
+    }
+  }
+}
